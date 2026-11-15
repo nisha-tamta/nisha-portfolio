@@ -1,333 +1,588 @@
-import { useEffect, useState } from 'react'
-import './index.css'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { about, certifications, experience, marquee, profile, projects, sections, stack, stats } from './data'
+import { useActiveSection, useScrollProgress } from './hooks'
+import Icon from './components/Icon'
+import EventMesh from './components/EventMesh'
+import LiveTerminal from './components/LiveTerminal'
+import CodeWindow from './components/CodeWindow'
+import Projects from './components/Projects'
+import { CommandPalette, Lightbox } from './components/Overlays'
+import { CountUp, Scramble, TypeRotator } from './components/Effects'
 
-function App() {
-  const [showStickyName, setShowStickyName] = useState(false)
+const SECTION_IDS = sections.map((s) => s.id)
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+const MOD = IS_MAC ? '⌘' : 'Ctrl '
 
+const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+const openUrl = (url) => window.open(url, '_blank', 'noopener,noreferrer')
+
+function isTypingTarget(el) {
+  return el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+}
+
+/* Adds .is-visible to .reveal elements as they scroll in. */
+function useReveal() {
   useEffect(() => {
-    const handleScroll = () => {
-      const triggerPoint = 220
-      setShowStickyName(window.scrollY > triggerPoint)
-    }
-
-    handleScroll()
-    window.addEventListener('scroll', handleScroll)
-
-    return () => window.removeEventListener('scroll', handleScroll)
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            io.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+    )
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
+    return () => io.disconnect()
   }, [])
+}
 
+/* Cursor glow + per-card spotlight coordinates. */
+function usePointerFx(glowRef) {
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined
+    let frame = 0
+    let last = null
+    const apply = () => {
+      frame = 0
+      if (!last) return
+      const { x, y, target } = last
+      if (glowRef.current) glowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      const card = target instanceof Element ? target.closest('.spot') : null
+      if (card) {
+        const r = card.getBoundingClientRect()
+        card.style.setProperty('--mx', `${x - r.left}px`)
+        card.style.setProperty('--my', `${y - r.top}px`)
+      }
+    }
+    const onMove = (e) => {
+      last = { x: e.clientX, y: e.clientY, target: e.target }
+      if (!frame) frame = requestAnimationFrame(apply)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      cancelAnimationFrame(frame)
+    }
+  }, [glowRef])
+}
+
+function Section({ id, index, name, cmd, title, children }) {
   return (
-    <div className="site">
-      <header className="navbar">
-        <div className={`logo ${showStickyName ? 'logo-visible' : 'logo-hidden'}`}>
-          Nisha Tamta
-        </div>
-
-        <nav>
-          <a href="#about">About</a>
-          <a href="#skills">Skills</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#certifications">Certifications</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </header>
-
-      <section className="hero">
-        <p className="tag">Java Backend Developer | Integration Engineer | Java Full Stack Developer</p>
-        <h1>Nisha Tamta</h1>
-        <h2>AWS Certified Developer | MuleSoft Certified | Salesforce Certified Administrator</h2>
-        <p className="hero-text">
-          Software Engineer with 6+ years of experience building scalable Java backend services, REST APIs,
-          and event-driven systems using Java, Spring Boot, and AWS. Hands-on MuleSoft integration and
-          Salesforce API experience. Full stack capable with React.
-        </p>
-        <div className="hero-buttons">
-          <a className="primary-button" href="/resume.pdf" target="_blank" rel="noreferrer">Resume</a>
-          <a className="secondary-button" href="https://github.com/nisha-tamta" target="_blank" rel="noreferrer">GitHub</a>
-          <a className="secondary-button" href="https://www.linkedin.com/in/javadevelopernisha" target="_blank" rel="noreferrer">LinkedIn</a>
-          <a className="secondary-button" href="#contact">Contact</a>
-        </div>
-      </section>
-
-      <section id="about" className="section">
-        <h3>About</h3>
-        <p>
-          I am a software engineer with 6+ years of experience building scalable backend services,
-          REST APIs, cloud-based applications, and enterprise integrations. My background includes Java,
-          Spring Boot, SQL, AWS, MuleSoft, Salesforce, and React. I focus on building reliable systems,
-          clean data flows, and maintainable end-to-end solutions across backend, integration, and full stack applications.
-        </p>
-      </section>
-
-      <section id="skills" className="section">
-        <h3>Skills</h3>
-        <div className="skills-grid">
-          <div className="card">
-            <h4>⚙️ Backend</h4>
-            <p>Java, Spring Boot, Hibernate, JPA, Microservices, REST APIs</p>
+    <section id={id} className="section" aria-labelledby={`${id}-title`}>
+      <div className="wrap">
+        <header className="sec-head reveal">
+          <div className="sec-kicker mono">
+            <span className="sec-idx">{index}</span>
+            <span className="sec-slash">//</span>
+            <Scramble className="sec-name" text={name} duration={600} />
+            <span className="sec-rule" aria-hidden="true" />
+            <span className="sec-cmd" aria-hidden="true">
+              $ {cmd}
+            </span>
           </div>
-
-          <div className="card">
-            <h4>🖥️ Frontend</h4>
-            <p>React, JavaScript, HTML, CSS</p>
-          </div>
-
-          <div className="card">
-            <h4>☁️ Cloud</h4>
-            <p>AWS Lambda, S3, SQS, SNS, EventBridge, RDS, CloudWatch, IAM</p>
-          </div>
-
-          <div className="card">
-            <h4>🔗 Integration</h4>
-            <p>MuleSoft, DataWeave, API-led Connectivity, Postman, Swagger, OAuth 2.0, JSON, XML</p>
-          </div>
-
-          <div className="card">
-            <h4>☁ Salesforce</h4>
-            <p>Salesforce Integration, Salesforce Connector, Bulk API, Composite API, Platform Events, CDC, External IDs</p>
-          </div>
-
-          <div className="card">
-            <h4>🗄️ Databases &amp; Tools</h4>
-            <p>MySQL, PostgreSQL, Oracle, SQL Server, MongoDB, Git, Maven, Gradle, Jenkins, JUnit</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" className="section">
-        <h3>Experience Highlights</h3>
-
-        <div className="experience-card">
-          <h4>IQM Ad-Tech Platform</h4>
-          <p>
-            Built backend solutions for IQM, an ad-tech platform, using Java, SQL, Snowflake, and AWS
-            to improve data processing and storage efficiency. Designed AWS Lambda-based serverless
-            components and integrated services such as EventBridge, SNS, SQS, SES, and S3 to support
-            scalable event-driven workflows.
-          </p>
-
-          <div className="stack-tags">
-            <span>Java</span>
-            <span>SQL</span>
-            <span>Snowflake</span>
-            <span>AWS Lambda</span>
-            <span>EventBridge</span>
-            <span>SNS</span>
-            <span>SQS</span>
-            <span>SES</span>
-            <span>S3</span>
-          </div>
-
-          <ul>
-            <li>Designed an async creative upload pipeline on AWS Lambda, SQS, and S3 eliminating upload
-              timeouts by offloading thumbnail generation and multi-resolution rendering to background workers</li>
-            <li>Engineered idempotent retry logic and explicit state machine (uploaded → processing →
-              partially failed → completed) to ensure consistency under async retries</li>
-            <li>Optimized Snowflake and SQL queries to improve backend data processing throughput</li>
-          </ul>
-        </div>
-
-        <div className="experience-card">
-          <h4>PK Discovery — Dataguise, A PKWARE Company</h4>
-          <p>
-            Developed backend features for a sensitive data discovery and masking platform
-            with compliance support for HIPAA, PCI-DSS, and PHI across Oracle, SQL Server,
-            and PostgreSQL. Engineered multi-threaded Java backend for scanning semi-structured
-            JSON and XML payloads with optimized resource allocation and thread-safety.
-          </p>
-
-          <div className="stack-tags">
-            <span>Java</span>
-            <span>Multithreading</span>
-            <span>Oracle</span>
-            <span>SQL Server</span>
-            <span>PostgreSQL</span>
-            <span>JSON</span>
-            <span>XML</span>
-          </div>
-
-          <ul>
-            <li>Developed backend features for sensitive data discovery and masking with HIPAA, PCI-DSS, and PHI compliance</li>
-            <li>Engineered multi-threaded Java programs for scanning JSON and XML payloads across heterogeneous databases</li>
-            <li>Contributed to design, development, and testing of enterprise data-security workflows</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="projects" className="section">
-        <h3>Projects</h3>
-
-        <div className="project-card">
-          <h4>Ad Creative Processing Pipeline | IQM Platform (Work Project)</h4>
-          <p>
-            Designed an async creative upload pipeline on AWS Lambda, SQS, and S3,
-            eliminating upload timeouts by offloading thumbnail generation and
-            multi-resolution rendering to background workers.
-          </p>
-          <p className="project-impact">
-            Reduced API response latency and ensured data consistency through
-            idempotent retry logic and explicit state tracking.
-          </p>
-          <div className="stack-tags">
-            <span>Java</span>
-            <span>AWS Lambda</span>
-            <span>SQS</span>
-            <span>S3</span>
-            <span>EventBridge</span>
-            <span>Spring Boot</span>
-          </div>
-          <ul>
-            <li>Built Java backend services and REST APIs for IQM, a programmatic ad-tech platform processing high-volume creative and campaign data</li>
-            <li>Designed event-driven serverless workflows on AWS Lambda integrated with EventBridge, SQS, SNS, SES, and S3 for resilient async processing</li>
-            <li>Optimized Snowflake and SQL queries to improve backend data processing throughput</li>
-          </ul>
-        </div>
-
-        <div className="project-card">
-          <div className="project-image-wrap">
-            <img src="/sync-architecture-diagram.png" alt="Salesforce to ERPNext MuleSoft sync architecture diagram" />
-          </div>
-          <h4>Salesforce to ERP Account Sync API - MuleSoft 4</h4>
-          <p>
-            Built a production-style MuleSoft integration that syncs Salesforce Account data to ERPNext
-            using a 3-layer architecture (Experience, Process, System). MuleSoft retrieves the full Account
-            from Salesforce via SOQL, upserts the Customer in ERPNext using custom_salesforce_id as the
-            match key, and writes the sync status back to the Salesforce Account.
-          </p>
-
-          <p className="project-impact">
-            Achieved full bidirectional sync — Salesforce drives the data, ERPNext receives it,
-            and sync status (ERP_Status__c, Last_ERP_Sync__c) is written back to Salesforce automatically.
-          </p>
-
-          <div className="stack-tags">
-            <span>MuleSoft 4</span>
-            <span>DataWeave 2.0</span>
-            <span>Salesforce Connector</span>
-            <span>ERPNext (Frappe REST)</span>
-            <span>Maven</span>
-            <span>Java 17</span>
-            <span>Postman</span>
-          </div>
-
-          <ul>
-            <li>3-layer flow: Experience (HTTP + validation), Process (orchestration), System (SF + ERP calls)</li>
-            <li>Upsert logic: GET by custom_salesforce_id → PUT if exists, POST if new</li>
-            <li>Sync status writeback to Salesforce: ERP_Status__c, Last_ERP_Sync__c, External_Id__c</li>
-            <li>Structured error handling — 400 / 404 / 502 / 500 with correlationId in every response</li>
-          </ul>
-
-          <a className="project-button" href="https://github.com/nisha-tamta/salesforce-mulesoft-account-sync" target="_blank" rel="noreferrer">View GitHub</a>
-        </div>
-
-        <div className="project-card">
-          <div className="project-image-wrap">
-            <img src="/cdc-architecture-diagram.png" alt="Salesforce to MuleSoft ERP Account CDC Sync architecture diagram" />
-          </div>
-          <h4>Salesforce to ERP Account CDC - MuleSoft 4</h4>
-          <p>
-            Built a real-time, event-driven MuleSoft integration that listens to Salesforce
-            AccountChangeEvent CDC events and keeps ERPNext Customer records in sync automatically —
-            no polling, no manual trigger. Handles CREATE, UPDATE, and DELETE change types with
-            a 3-layer architecture (Experience, Process, System).
-          </p>
-
-          <p className="project-impact">
-            Production-resilient design with four patterns: idempotency store (prevents duplicate
-            processing), dead letter queue with admin replay API, pending-disable coordination for
-            race conditions, and a nightly reconciliation job to catch any missed events.
-          </p>
-
-          <div className="stack-tags">
-            <span>MuleSoft 4</span>
-            <span>DataWeave 2.0</span>
-            <span>Salesforce CDC</span>
-            <span>Salesforce Connector</span>
-            <span>ERPNext (Frappe REST)</span>
-            <span>ObjectStore</span>
-            <span>Maven</span>
-            <span>Java 17</span>
-          </div>
-
-          <ul>
-            <li>CDC listener on AccountChangeEvent — fires on every Account create, update, or delete in Salesforce</li>
-            <li>Idempotency store with composite key (replayId + recordId + changeType) to prevent duplicate processing</li>
-            <li>Dead letter queue with HTTP admin API — list, inspect, replay, or discard failed events</li>
-            <li>Nightly reconciliation job — detects and repairs missing, stale, or orphaned ERP records</li>
-          </ul>
-
-          <a className="project-button" href="https://github.com/nisha-tamta/salesforce-mulesoft-customer-sync" target="_blank" rel="noreferrer">View GitHub</a>
-        </div>
-      </section>
-
-      <section id="certifications" className="section">
-        <h3>Certifications</h3>
-        <div className="grid">
-          <div className="card">
-            <h4>AWS Certified Developer — Associate (DVA-C02)</h4>
-            <p>Issued 2026 · Amazon Web Services</p>
-            <a
-              href="https://www.credly.com/badges/8e9366de-ef05-4bad-aade-03cf65f6036b/public_url"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Verify on Credly ↗
-            </a>
-          </div>
-
-          <div className="card">
-            <h4>Salesforce Certified MuleSoft Developer</h4>
-            <p>Issued 2026 · Salesforce / MuleSoft</p>
-            <a
-              href="https://trailhead.salesforce.com/en/credentials/verification/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Verify on Trailhead ↗
-            </a>
-          </div>
-
-          <div className="card">
-            <h4>Salesforce Certified Platform Administrator</h4>
-            <p>Issued 2026 · Salesforce</p>
-            <a
-              href="https://trailhead.salesforce.com/en/credentials/verification/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Verify on Trailhead ↗
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="section">
-        <h3>Contact</h3>
-        <div className="card">
-          <p className="contact-note">Open to Java backend, integration engineering, and full stack opportunities.</p>
-          <p>
-            Email:{' '}
-            <a href="mailto:nisha.tamta199@gmail.com">
-              nisha.tamta199@gmail.com
-            </a>
-          </p>
-          <p>
-            LinkedIn:{' '}
-            <a href="https://www.linkedin.com/in/javadevelopernisha" target="_blank" rel="noreferrer">
-              linkedin.com/in/javadevelopernisha
-            </a>
-          </p>
-          <p>
-            GitHub:{' '}
-            <a href="https://github.com/nisha-tamta" target="_blank" rel="noreferrer">
-              github.com/nisha-tamta
-            </a>
-          </p>
-        </div>
-      </section>
-    </div>
+          <h2 className="sec-title" id={`${id}-title`}>
+            {title}
+          </h2>
+        </header>
+        {children}
+      </div>
+    </section>
   )
 }
 
-export default App
+export default function App() {
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [zoomed, setZoomed] = useState(null)
+  const [toast, setToast] = useState(null)
+  const toastTimer = useRef(0)
+  const glowRef = useRef(null)
+  const active = useActiveSection(SECTION_IDS)
+  const progress = useScrollProgress()
+
+  useReveal()
+  usePointerFx(glowRef)
+
+  const showToast = useCallback((message) => {
+    clearTimeout(toastTimer.current)
+    setToast(message)
+    toastTimer.current = setTimeout(() => setToast(null), 2200)
+  }, [])
+
+  const copyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      showToast(`copied ${profile.email}`)
+    } catch {
+      window.location.href = `mailto:${profile.email}`
+    }
+  }, [showToast])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((open) => !open)
+      } else if (e.key === '/' && !isTypingTarget(e.target)) {
+        e.preventDefault()
+        setPaletteOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const closePalette = useCallback(() => setPaletteOpen(false), [])
+  const closeZoom = useCallback(() => setZoomed(null), [])
+
+  const actions = useMemo(
+    () => [
+      ...sections.map((s, i) => ({
+        id: `go-${s.id}`,
+        group: 'Navigate',
+        icon: 'arrow-right',
+        label: `Go to ${s.label}`,
+        hint: `0${i + 1}`,
+        keywords: s.id,
+        run: () => scrollTo(s.id),
+      })),
+      ...projects.map((p) => ({
+        id: `project-${p.id}`,
+        group: 'Projects',
+        icon: 'graph',
+        label: p.title,
+        hint: p.code,
+        keywords: p.tags.join(' '),
+        run: () => scrollTo(`project-${p.id}`),
+      })),
+      { id: 'resume', group: 'Links', icon: 'file', label: 'Open résumé (PDF)', keywords: 'resume cv pdf download', run: () => openUrl(profile.resume) },
+      { id: 'github', group: 'Links', icon: 'github', label: 'Open GitHub', hint: profile.githubLabel, keywords: 'code repos', run: () => openUrl(profile.github) },
+      { id: 'linkedin', group: 'Links', icon: 'linkedin', label: 'Open LinkedIn', keywords: 'profile', run: () => openUrl(profile.linkedin) },
+      { id: 'copy-email', group: 'Contact', icon: 'copy', label: 'Copy email address', hint: profile.email, keywords: 'mail contact hire', run: copyEmail },
+      { id: 'mail', group: 'Contact', icon: 'mail', label: 'Send an email', keywords: 'mail contact hire', run: () => { window.location.href = `mailto:${profile.email}` } },
+      { id: 'top', group: 'Navigate', icon: 'arrow-up-right', label: 'Back to top', keywords: 'home hero', run: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+    ],
+    [copyEmail],
+  )
+
+  return (
+    <>
+      <div className="cursor-glow" ref={glowRef} aria-hidden="true" />
+      <a className="skip-link" href="#about">
+        Skip to content
+      </a>
+
+      {/* ── Nav ─────────────────────────────────────────── */}
+      <header className="nav">
+        <div className="wrap nav-inner">
+          <a href="#top" className="brand" aria-label="Nisha Tamta, back to top">
+            <span className="brand-mark" aria-hidden="true">
+              nt
+            </span>
+            <span className="brand-text mono" aria-hidden="true">
+              nisha<span className="dim">@</span>tamta<span className="dim">:~$</span>
+            </span>
+          </a>
+          <nav className="nav-links" aria-label="Sections">
+            {sections.map((s, i) => (
+              <a key={s.id} href={`#${s.id}`} className={active === s.id ? 'is-active' : undefined}>
+                <span className="nav-idx">0{i + 1}</span>
+                {s.label}
+              </a>
+            ))}
+          </nav>
+          <button type="button" className="cmdk" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">
+            <Icon name="search" size={15} />
+            <span className="cmdk-label">Search</span>
+            <kbd>{MOD}K</kbd>
+          </button>
+        </div>
+        <div className="progress" style={{ transform: `scaleX(${progress / 100})` }} aria-hidden="true" />
+      </header>
+
+      <main id="top">
+        {/* ── Hero ─────────────────────────────────────── */}
+        <section className="hero" aria-label="Introduction">
+          <EventMesh />
+          <div className="hero-fade" aria-hidden="true" />
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <div className="status-row mono">
+                <span className="status-pill">
+                  <span className="pulse" aria-hidden="true" />
+                  open_to_work: <b>true</b>
+                </span>
+                <span className="status-meta">java · integration · full stack</span>
+              </div>
+
+              <p className="hero-hello mono">&gt; hello, world. i&apos;m</p>
+              <h1 className="hero-name">
+                <Scramble className="name-line" text="Nisha" duration={700} />
+                <span className="name-line name-accent">
+                  <Scramble text="Tamta" duration={900} delay={150} />
+                  <span className="name-caret" aria-hidden="true" />
+                </span>
+              </h1>
+
+              <p className="hero-roles mono">
+                {profile.roles.map((r, i) => (
+                  <span key={r}>
+                    {r}
+                    {i < profile.roles.length - 1 && <span className="sep">/</span>}
+                  </span>
+                ))}
+              </p>
+
+              <p className="hero-build">
+                I build <TypeRotator words={profile.typed} />
+              </p>
+
+              <p className="hero-summary">{profile.summary}</p>
+
+              <div className="hero-actions">
+                <a className="btn btn-primary" href={profile.resume} target="_blank" rel="noreferrer">
+                  <Icon name="file" size={16} /> resume.pdf
+                </a>
+                <a className="btn" href={profile.github} target="_blank" rel="noreferrer">
+                  <Icon name="github" size={16} /> GitHub
+                </a>
+                <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">
+                  <Icon name="linkedin" size={16} /> LinkedIn
+                </a>
+                <a className="btn btn-ghost" href="#contact">
+                  Contact <Icon name="arrow-right" size={15} />
+                </a>
+              </div>
+
+              <ul className="cert-strip" aria-label="Certifications">
+                {profile.certLine.map((c) => (
+                  <li key={c}>
+                    <Icon name="shield" size={14} /> {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="hero-side">
+              <LiveTerminal />
+            </div>
+          </div>
+          <a className="scroll-cue mono" href="#about" aria-label="Scroll to about">
+            scroll <Icon name="arrow-down" size={13} />
+          </a>
+        </section>
+
+        {/* ── Telemetry ────────────────────────────────── */}
+        <section className="telemetry" aria-label="At a glance">
+          <div className="wrap">
+            <dl className="stats">
+              {stats.map((s) => (
+                <div className="stat reveal" key={s.key}>
+                  <dt className="stat-key mono">{s.key}</dt>
+                  <dd className="stat-value">
+                    <CountUp value={s.value} suffix={s.suffix} />
+                  </dd>
+                  <dd className="stat-label">{s.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="marquee" aria-hidden="true">
+            <div className="marquee-track">
+              {[...marquee, ...marquee].map((m, i) => (
+                <span key={i} className="marquee-item mono">
+                  {m}
+                  <span className="marquee-sep">◆</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── About ────────────────────────────────────── */}
+        <Section
+          id="about"
+          index="01"
+          name="about"
+          cmd="cat about.md"
+          title={
+            <>
+              I design backends for the day something upstream <em>fails</em>.
+            </>
+          }
+        >
+          <div className="about-grid">
+            <div className="about-copy reveal">
+              {about.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              <div className="edu">
+                <h3 className="mini-head mono">// education</h3>
+                <ul>
+                  {about.education.map((e) => (
+                    <li key={e.degree}>
+                      <span className="edu-year mono">{e.year}</span>
+                      <span>
+                        <strong>{e.degree}</strong>
+                        <span className="edu-school">{e.school}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <CodeWindow />
+          </div>
+        </Section>
+
+        {/* ── Stack ────────────────────────────────────── */}
+        <Section
+          id="stack"
+          index="02"
+          name="stack"
+          cmd="ls -la ./stack"
+          title={
+            <>
+              A toolchain built for <em>production</em>, not demos.
+            </>
+          }
+        >
+          <div className="stack-grid">
+            {stack.map((s, i) => (
+              <article className="stack-card panel spot reveal" key={s.path} style={{ '--i': i % 4 }}>
+                <div className="stack-head">
+                  <span className="stack-icon">
+                    <Icon name={s.icon} size={18} />
+                  </span>
+                  <span className="stack-path mono">~/{s.path}</span>
+                  <span className="stack-count mono">{String(s.items.length).padStart(2, '0')}</span>
+                </div>
+                <h3>{s.title}</h3>
+                <ul className="chips">
+                  {s.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        {/* ── Experience ───────────────────────────────── */}
+        <Section
+          id="experience"
+          index="03"
+          name="experience"
+          cmd="git log --career --graph"
+          title={
+            <>
+              <em>6+ years</em> of production commits.
+            </>
+          }
+        >
+          <ol className="gitlog">
+            {experience.map((e) => (
+              <li className="commit reveal" key={e.hash}>
+                <div className="commit-rail" aria-hidden="true">
+                  <span className="commit-dot" />
+                </div>
+                <article className="commit-card panel spot">
+                  <div className="commit-meta mono">
+                    <span className="hash">commit {e.hash}</span>
+                    {e.ref && <span className={`ref${e.ref.startsWith('tag') ? ' ref-tag' : ''}`}>({e.ref})</span>}
+                    <span className="date">
+                      {[e.period, e.location, e.mode].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
+                  <h3 className="commit-title">
+                    {e.role} <span className="at">@</span> {e.company}
+                  </h3>
+                  <p className="commit-product">{e.product}</p>
+                  <ul className="diff">
+                    {e.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                  <div className="tags">
+                    {e.tags.map((t) => (
+                      <span className="tag" key={t}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        {/* ── Projects ─────────────────────────────────── */}
+        <Section
+          id="projects"
+          index="04"
+          name="projects"
+          cmd="tree ./systems --depth 2"
+          title={
+            <>
+              Systems I&apos;ve built, traced <em>end to end</em>.
+            </>
+          }
+        >
+          <Projects projects={projects} onZoom={setZoomed} />
+        </Section>
+
+        {/* ── Certifications ───────────────────────────── */}
+        <Section
+          id="certifications"
+          index="05"
+          name="certifications"
+          cmd="verify --all"
+          title={
+            <>
+              Credentials you can <em>verify</em>.
+            </>
+          }
+        >
+          <div className="cert-grid">
+            {certifications.map((c, i) => (
+              <a
+                className="cert panel spot reveal"
+                key={c.name}
+                href={c.url}
+                target="_blank"
+                rel="noreferrer"
+                style={{ '--i': i }}
+              >
+                <div className="cert-top">
+                  <span className="cert-mark mono">{c.mark}</span>
+                  <span className="cert-status mono">
+                    <span className="pulse" aria-hidden="true" /> active
+                  </span>
+                </div>
+                <h3>{c.name}</h3>
+                <dl className="cert-meta mono">
+                  <div>
+                    <dt>issuer</dt>
+                    <dd>{c.issuer}</dd>
+                  </div>
+                  <div>
+                    <dt>issued</dt>
+                    <dd>{c.year}</dd>
+                  </div>
+                  {c.code && (
+                    <div>
+                      <dt>exam</dt>
+                      <dd>{c.code}</dd>
+                    </div>
+                  )}
+                </dl>
+                <span className="cert-verify mono">
+                  {c.verify} <Icon name="arrow-up-right" size={14} />
+                </span>
+              </a>
+            ))}
+          </div>
+        </Section>
+
+        {/* ── Contact ──────────────────────────────────── */}
+        <Section
+          id="contact"
+          index="06"
+          name="contact"
+          cmd="ping nisha --open-to-work"
+          title={
+            <>
+              Let&apos;s build something that <em>doesn&apos;t drop events</em>.
+            </>
+          }
+        >
+          <div className="contact-grid">
+            <div className="contact-copy reveal">
+              <p className="contact-lede">Open to Java backend, integration engineering, and full stack opportunities.</p>
+              <p className="contact-sub">
+                Email is the fastest way to reach me. LinkedIn works too.
+              </p>
+              <div className="contact-actions">
+                <button type="button" className="btn btn-primary" onClick={copyEmail}>
+                  <Icon name="copy" size={16} /> Copy email
+                </button>
+                <a className="btn" href={`mailto:${profile.email}`}>
+                  <Icon name="mail" size={16} /> Send email
+                </a>
+                <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">
+                  <Icon name="linkedin" size={16} /> LinkedIn
+                </a>
+              </div>
+            </div>
+
+            <div className="term contact-term reveal">
+              <div className="term-bar">
+                <span className="dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="term-title">~/contact</span>
+              </div>
+              <pre className="term-body json">
+                <span className="prompt">$</span> nisha --contact --format=json{'\n'}
+                {'{\n'}
+                {'  '}<span className="j-key">&quot;email&quot;</span>:{' '}
+                <a className="j-str" href={`mailto:${profile.email}`}>&quot;{profile.email}&quot;</a>,{'\n'}
+                {'  '}<span className="j-key">&quot;linkedin&quot;</span>:{' '}
+                <a className="j-str" href={profile.linkedin} target="_blank" rel="noreferrer">&quot;{profile.linkedinLabel}&quot;</a>,{'\n'}
+                {'  '}<span className="j-key">&quot;github&quot;</span>:{' '}
+                <a className="j-str" href={profile.github} target="_blank" rel="noreferrer">&quot;{profile.githubLabel}&quot;</a>,{'\n'}
+                {'  '}<span className="j-key">&quot;resume&quot;</span>:{' '}
+                <a className="j-str" href={profile.resume} target="_blank" rel="noreferrer">&quot;/resume.pdf&quot;</a>,{'\n'}
+                {'  '}<span className="j-key">&quot;open_to&quot;</span>: [{'\n'}
+                {'    '}<span className="j-str">&quot;java backend&quot;</span>,{'\n'}
+                {'    '}<span className="j-str">&quot;integration engineering&quot;</span>,{'\n'}
+                {'    '}<span className="j-str">&quot;full stack&quot;</span>{'\n'}
+                {'  ],\n'}
+                {'  '}<span className="j-key">&quot;status&quot;</span>: <span className="j-bool">200</span>{'\n'}
+                {'}'}
+              </pre>
+            </div>
+          </div>
+        </Section>
+      </main>
+
+      <footer className="footer">
+        <div className="wrap footer-inner mono">
+          <span>© {new Date().getFullYear()} Nisha Tamta</span>
+          <span className="footer-dim">built with React + Vite · nishatamta.com</span>
+          <button type="button" className="footer-cmd" onClick={() => setPaletteOpen(true)}>
+            press <kbd>{MOD}K</kbd> for commands
+          </button>
+        </div>
+      </footer>
+
+      {/* ── Editor-style status bar ──────────────────────── */}
+      <div className="statusbar mono">
+        <span className="sb-item sb-branch">
+          <Icon name="branch" size={12} /> main
+        </span>
+        <span className="sb-item">
+          <span className="pulse" aria-hidden="true" /> open_to_work
+        </span>
+        <span className="sb-item sb-path">~/nishatamta.com/{active || 'home'}</span>
+        <span className="sb-spacer" />
+        <span className="sb-item">{Math.round(progress)}%</span>
+        <span className="sb-item sb-hide">UTF-8</span>
+        <span className="sb-item sb-hide">React 19</span>
+        <button type="button" className="sb-item sb-btn" onClick={() => setPaletteOpen(true)}>
+          {MOD}K commands
+        </button>
+      </div>
+
+      {paletteOpen && <CommandPalette actions={actions} onClose={closePalette} />}
+      {zoomed && <Lightbox image={zoomed} onClose={closeZoom} />}
+      <div className={`toast mono${toast ? ' is-shown' : ''}`} role="status" aria-live="polite">
+        <Icon name="check" size={14} /> {toast}
+      </div>
+    </>
+  )
+}
