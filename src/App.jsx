@@ -3,18 +3,17 @@ import { about, certifications, experience, marquee, profile, projects, sections
 import { useActiveSection, useScrollProgress } from './hooks'
 import Icon from './components/Icon'
 import EventMesh from './components/EventMesh'
-import LiveTerminal from './components/LiveTerminal'
+import Terminal from './components/Terminal'
 import CodeWindow from './components/CodeWindow'
 import Projects from './components/Projects'
 import { CommandPalette, Lightbox } from './components/Overlays'
-import { CountUp, Scramble, TypeRotator } from './components/Effects'
+import { CountUp, Scramble, WordSwap } from './components/Effects'
+import { openUrl, scrollToId as scrollTo } from './utils'
 
 const SECTION_IDS = sections.map((s) => s.id)
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 const MOD = IS_MAC ? '⌘' : 'Ctrl '
 
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-const openUrl = (url) => window.open(url, '_blank', 'noopener,noreferrer')
 
 function isTypingTarget(el) {
   return el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
@@ -45,17 +44,32 @@ function usePointerFx(glowRef) {
     if (!window.matchMedia('(pointer: fine)').matches) return undefined
     let frame = 0
     let last = null
+    let tilted = null
     const apply = () => {
       frame = 0
       if (!last) return
       const { x, y, target } = last
       if (glowRef.current) glowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
-      const card = target instanceof Element ? target.closest('.spot') : null
+      const el = target instanceof Element ? target : null
+      const card = el?.closest('.spot')
       if (card) {
         const r = card.getBoundingClientRect()
         card.style.setProperty('--mx', `${x - r.left}px`)
         card.style.setProperty('--my', `${y - r.top}px`)
       }
+      const tilt = el?.closest('.tilt') ?? null
+      if (tilted && tilted !== tilt) {
+        tilted.style.removeProperty('--rx')
+        tilted.style.removeProperty('--ry')
+      }
+      if (tilt) {
+        const r = tilt.getBoundingClientRect()
+        const px = (x - r.left) / r.width - 0.5
+        const py = (y - r.top) / r.height - 0.5
+        tilt.style.setProperty('--rx', `${(-py * 9).toFixed(2)}deg`)
+        tilt.style.setProperty('--ry', `${(px * 11).toFixed(2)}deg`)
+      }
+      tilted = tilt
     }
     const onMove = (e) => {
       last = { x: e.clientX, y: e.clientY, target: e.target }
@@ -84,7 +98,7 @@ function Section({ id, index, name, cmd, title, children }) {
             </span>
           </div>
           <h2 className="sec-title" id={`${id}-title`}>
-            {title}
+            <span className="sec-title-inner">{title}</span>
           </h2>
         </header>
         {children}
@@ -214,13 +228,18 @@ export default function App() {
                   <span className="pulse" aria-hidden="true" />
                   open_to_work: <b>true</b>
                 </span>
-                <span className="status-meta">java · integration · full stack</span>
+                <span className="status-now">
+                  <span className="status-label">now</span>
+                  {experience[0].role} <span className="at">@</span> {experience[0].company}
+                </span>
               </div>
 
               <p className="hero-hello mono">&gt; hello, world. i&apos;m</p>
               <h1 className="hero-name">
-                <Scramble className="name-line" text="Nisha" duration={700} />
-                <span className="name-line name-accent">
+                <span className="name-line glitch" data-text="Nisha">
+                  <Scramble text="Nisha" duration={700} />
+                </span>
+                <span className="name-line name-accent glitch" data-text="Tamta">
                   <Scramble text="Tamta" duration={900} delay={150} />
                   <span className="name-caret" aria-hidden="true" />
                 </span>
@@ -236,7 +255,7 @@ export default function App() {
               </p>
 
               <p className="hero-build">
-                I build <TypeRotator words={profile.typed} />
+                I build <WordSwap words={profile.typed} />
               </p>
 
               <p className="hero-summary">{profile.summary}</p>
@@ -266,7 +285,10 @@ export default function App() {
             </div>
 
             <div className="hero-side">
-              <LiveTerminal />
+              <Terminal onCopyEmail={copyEmail} />
+              <p className="hero-hint mono" aria-hidden="true">
+                <span className="hint-dot" /> psst: click anywhere on the grid to publish an event
+              </p>
             </div>
           </div>
           <a className="scroll-cue mono" href="#about" aria-label="Scroll to about">
@@ -351,7 +373,7 @@ export default function App() {
         >
           <div className="stack-grid">
             {stack.map((s, i) => (
-              <article className="stack-card panel spot reveal" key={s.path} style={{ '--i': i % 4 }}>
+              <article className="stack-card panel spot tilt reveal" key={s.path} style={{ '--i': i % 4 }}>
                 <div className="stack-head">
                   <span className="stack-icon">
                     <Icon name={s.icon} size={18} />
@@ -448,7 +470,7 @@ export default function App() {
           <div className="cert-grid">
             {certifications.map((c, i) => (
               <a
-                className="cert panel spot reveal"
+                className="cert panel spot tilt reveal"
                 key={c.name}
                 href={c.url}
                 target="_blank"

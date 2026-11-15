@@ -41,36 +41,51 @@ export function Scramble({ text, className, duration = 900, delay = 0 }) {
   )
 }
 
-/** Types each word, pauses, deletes it, moves to the next. */
-export function TypeRotator({ words }) {
+const LOWER_GLYPHS = 'abcdefghijklmnopqrstuvwxyz0123456789<>/_=+*#'
+
+/** Cycles through words, decoding each new one out of random glyphs (never blank). */
+export function WordSwap({ words, interval = 2600, duration = 650 }) {
   const reduced = useReducedMotion()
-  const [state, setState] = useState({ index: 0, length: 0, deleting: false })
+  const [text, setText] = useState(words[0])
 
   useEffect(() => {
     if (reduced) return undefined
-    const word = words[state.index]
-    let delay = state.deleting ? 32 : 68
-    let next
-
-    if (!state.deleting && state.length === word.length) {
-      delay = 1700
-      next = { ...state, deleting: true }
-    } else if (state.deleting && state.length === 0) {
-      delay = 260
-      next = { index: (state.index + 1) % words.length, length: 0, deleting: false }
-    } else {
-      next = { ...state, length: state.length + (state.deleting ? -1 : 1) }
+    let index = 0
+    let raf = 0
+    const swap = () => {
+      const from = words[index]
+      index = (index + 1) % words.length
+      const to = words[index]
+      let start = 0
+      const tick = (now) => {
+        if (!start) start = now
+        const p = Math.min(1, (now - start) / duration)
+        const length = Math.round(from.length + (to.length - from.length) * p)
+        const settled = Math.floor(p * to.length)
+        let next = ''
+        for (let i = 0; i < length; i += 1) {
+          if (i < settled) next += to[i]
+          else next += to[i] === ' ' ? ' ' : LOWER_GLYPHS[Math.floor(Math.random() * LOWER_GLYPHS.length)]
+        }
+        setText(p < 1 ? next : to)
+        if (p < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
     }
+    const timer = setInterval(swap, interval)
+    return () => {
+      clearInterval(timer)
+      cancelAnimationFrame(raf)
+    }
+  }, [reduced, words, interval, duration])
 
-    const timer = setTimeout(() => setState(next), delay)
-    return () => clearTimeout(timer)
-  }, [state, words, reduced])
-
-  const text = reduced ? words[0] : words[state.index].slice(0, state.length)
   return (
-    <span className="typer">
-      <span className="typer-text">{text}</span>
-      <span className="typer-caret" aria-hidden="true" />
+    <span className="swap">
+      <span className="sr-only">{words.join(', ')}</span>
+      <span className="swap-text" aria-hidden="true">
+        {reduced ? words[0] : text}
+      </span>
+      <span className="swap-caret" aria-hidden="true" />
     </span>
   )
 }
