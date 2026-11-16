@@ -1,0 +1,253 @@
+/* ════════════════════════════════════════════════════════════════
+   Shared between the two worlds: life ⇄ work switch + transitions
+   ════════════════════════════════════════════════════════════════ */
+
+.mode-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  height: 34px;
+  padding: 3px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  isolation: isolate;
+  flex: none;
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.ms-opt {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 11px;
+  transition: color 0.3s;
+}
+
+.ms-knob {
+  position: absolute;
+  z-index: 0;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s;
+}
+
+.mode-switch.is-work .ms-knob {
+  transform: translateX(100%);
+}
+
+/* in work mode (dark) */
+html[data-mode='portfolio'] .mode-switch {
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  color: var(--text-3);
+}
+
+html[data-mode='portfolio'] .mode-switch:hover {
+  border-color: var(--line-3);
+}
+
+html[data-mode='portfolio'] .ms-knob {
+  background: rgba(var(--lime-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--lime-rgb), 0.5);
+}
+
+html[data-mode='portfolio'] .ms-opt.is-on {
+  color: var(--lime);
+}
+
+/* in life mode (light) */
+html[data-mode='home'] .mode-switch {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-mode='home'] .h-nav.is-solid .mode-switch {
+  background: rgba(43, 31, 42, 0.06);
+  border-color: rgba(43, 31, 42, 0.16);
+  color: #5d4a55;
+}
+
+html[data-mode='home'] .h-nav.is-night .mode-switch {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(243, 236, 255, 0.8);
+}
+
+html[data-mode='home'] .ms-knob {
+  background: #fffaf2;
+  box-shadow: 0 2px 10px rgba(43, 31, 42, 0.22);
+}
+
+html[data-mode='home'] .ms-opt.is-on {
+  color: #2b1f2a;
+}
+
+/* ── Transition overlay ───────────────────────────────────────── */
+
+.mode-tx {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.mode-tx.is-out {
+  animation: tx-fade-out 0.6s ease both;
+}
+
+@keyframes tx-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* life → work: the screen powers on */
+.mode-tx.to-portfolio {
+  background: #05070a;
+  color: #c3f53c;
+  font-family: var(--font-mono);
+}
+
+.mode-tx.to-portfolio.is-in {
+  animation: tx-fade-in 0.3s ease both;
+}
+
+@keyframes tx-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.tx-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: #c3f53c;
+  box-shadow: 0 0 24px #c3f53c, 0 0 80px rgba(195, 245, 60, 0.6);
+  transform: scaleX(0);
+  animation: tx-scan 0.95s cubic-bezier(0.7, 0, 0.2, 1) 0.1s both;
+}
+
+@keyframes tx-scan {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  45%,
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1) scaleY(0.4);
+    opacity: 0;
+  }
+}
+
+.tx-text {
+  position: relative;
+  margin-top: 96px;
+  text-align: left;
+}
+
+.tx-title {
+  font-size: 0.95rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(195, 245, 60, 0.6);
+}
+
+.tx-title::after {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 15px;
+  margin-left: 8px;
+  vertical-align: -2px;
+  background: #c3f53c;
+  animation: blink 0.8s steps(1) infinite;
+}
+
+.tx-log span {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: #6f7a8a;
+  opacity: 0;
+  animation: tx-line 0.2s ease forwards;
+}
+
+.tx-log span:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.tx-log span:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.tx-log span:nth-child(3) {
+  animation-delay: 0.7s;
+}
+
+@keyframes tx-line {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* work → life: my sunset photo sweeps up */
+.mode-tx.to-home {
+  background:
+    linear-gradient(180deg, rgba(18, 10, 24, 0.35), rgba(18, 10, 24, 0.55)),
+    url('/photos/sunset-sky-1600.webp') center 42% / cover no-repeat,
+    #1a1220;
+}
+
+.mode-tx.to-home.is-in {
+  animation: tx-rise 0.85s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes tx-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.tx-sunrise {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+
+.tx-hand {
+  position: relative;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  color: #fff;
+  text-shadow: 0 4px 30px rgba(80, 30, 70, 0.45);
+  animation: tx-line 0.5s ease 0.35s both;
+}

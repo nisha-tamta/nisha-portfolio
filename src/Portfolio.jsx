@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { about, certifications, experience, marquee, profile, projects, sections, stack, stats } from './data'
-import { useActiveSection, useScrollProgress } from './hooks'
+import { useActiveSection, useReveal, useScrollProgress } from './hooks'
+import ModeSwitch from './components/ModeSwitch'
 import Icon from './components/Icon'
 import EventMesh from './components/EventMesh'
 import Terminal from './components/Terminal'
@@ -17,25 +18,6 @@ const MOD = IS_MAC ? '⌘' : 'Ctrl '
 
 function isTypingTarget(el) {
   return el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
-}
-
-/* Adds .is-visible to .reveal elements as they scroll in. */
-function useReveal() {
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible')
-            io.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
-    )
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
 }
 
 /* Cursor glow + per-card spotlight coordinates. */
@@ -107,7 +89,7 @@ function Section({ id, index, name, cmd, title, children }) {
   )
 }
 
-export default function App() {
+export default function Portfolio({ onNavigate }) {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [zoomed, setZoomed] = useState(null)
   const [toast, setToast] = useState(null)
@@ -176,9 +158,10 @@ export default function App() {
       { id: 'linkedin', group: 'Links', icon: 'linkedin', label: 'Open LinkedIn', keywords: 'profile', run: () => openUrl(profile.linkedin) },
       { id: 'copy-email', group: 'Contact', icon: 'copy', label: 'Copy email address', hint: profile.email, keywords: 'mail contact hire', run: copyEmail },
       { id: 'mail', group: 'Contact', icon: 'mail', label: 'Send an email', keywords: 'mail contact hire', run: () => { window.location.href = `mailto:${profile.email}` } },
-      { id: 'top', group: 'Navigate', icon: 'arrow-up-right', label: 'Back to top', keywords: 'home hero', run: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+      { id: 'top', group: 'Navigate', icon: 'arrow-up-right', label: 'Back to top', keywords: 'hero', run: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+      { id: 'life', group: 'Navigate', icon: 'sun', label: 'Switch to my personal site', keywords: 'home life personal about me', run: () => onNavigate('home') },
     ],
-    [copyEmail],
+    [copyEmail, onNavigate],
   )
 
   return (
@@ -207,6 +190,7 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <ModeSwitch mode="portfolio" onNavigate={onNavigate} />
           <button type="button" className="cmdk" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">
             <Icon name="search" size={15} />
             <span className="cmdk-label">Search</span>
@@ -285,7 +269,7 @@ export default function App() {
             </div>
 
             <div className="hero-side">
-              <Terminal onCopyEmail={copyEmail} />
+              <Terminal onCopyEmail={copyEmail} onExit={() => onNavigate('home')} />
               <p className="hero-hint mono" aria-hidden="true">
                 <span className="hint-dot" /> psst: click anywhere on the grid to publish an event
               </p>
@@ -590,7 +574,7 @@ export default function App() {
         <span className="sb-item">
           <span className="pulse" aria-hidden="true" /> open_to_work
         </span>
-        <span className="sb-item sb-path">~/nishatamta.com/{active || 'home'}</span>
+        <span className="sb-item sb-path">~/nishatamta.com/portfolio/{active || 'top'}</span>
         <span className="sb-spacer" />
         <span className="sb-item">{Math.round(progress)}%</span>
         <span className="sb-item sb-hide">UTF-8</span>

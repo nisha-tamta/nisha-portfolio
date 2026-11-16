@@ -46,11 +46,12 @@ const HELP = [
   ['sudo hire nisha', ';)'],
   ['tail', 'resume the live event stream'],
   ['clear', 'clear the screen'],
+  ['exit', 'log off to my personal site'],
 ]
 const COMMANDS = [
   'help', 'whoami', 'about', 'experience', 'git', 'projects', 'open', 'stack', 'skills', 'certs', 'contact',
   'resume', 'github', 'linkedin', 'copy', 'email', 'sudo', 'tail', 'clear', 'ls', 'cat', 'pwd', 'date',
-  'echo', 'history', 'ping', 'exit',
+  'echo', 'history', 'ping', 'exit', 'home',
 ]
 
 const out = (...parts) => ({ kind: 'out', parts })
@@ -172,7 +173,9 @@ function execute(cmd, args, ctx) {
       return [err('rm: permission denied. this system is read-only and every write is idempotent.')]
     case 'exit':
     case 'logout':
-      return [dim('there is no escape. try ', cmdLink('contact'))]
+    case 'home':
+      ctx.later(ctx.exit, 1100)
+      return [dim('logging off…'), ok('see you at sunset ☀')]
     case 'hi':
     case 'hello':
       return [out('hey there. type ', cmdLink('help'), ' to look around')]
@@ -206,7 +209,7 @@ function Parts({ parts, onCommand }) {
   })
 }
 
-export default function Terminal({ onCopyEmail }) {
+export default function Terminal({ onCopyEmail, onExit }) {
   const reduced = useReducedMotion()
   const [mode, setMode] = useState('stream')
   const [lines, setLines] = useState(() => EVENTS.slice(0, 5).map((e, i) => logLine(i, e, stamp((5 - i) * 2))))
@@ -279,6 +282,7 @@ export default function Terminal({ onCopyEmail }) {
     const ctx = {
       history: nextHistory,
       copyEmail: onCopyEmail,
+      exit: onExit ?? (() => {}),
       later: (fn, ms) => setTimeout(fn, reduced ? 0 : ms),
     }
     const output = execute(name, args, ctx).map((l) => ({ ...l, id: nextId() }))
