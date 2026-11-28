@@ -66,16 +66,8 @@ html[data-mode='portfolio'] .ms-opt.is-on {
 
 /* in life mode (light) */
 html[data-mode='home'] .mode-switch {
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-html[data-mode='home'] .h-nav.is-solid .mode-switch {
   background: rgba(43, 31, 42, 0.06);
-  border-color: rgba(43, 31, 42, 0.16);
+  border: 1px solid rgba(43, 31, 42, 0.16);
   color: #5d4a55;
 }
 

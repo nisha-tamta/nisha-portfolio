@@ -3,23 +3,25 @@ import { experience, profile } from '../data'
 
 const now = experience[0]
 
-// Photos live in public/photos as <name>.jpg (full quality) + <name>-1600.webp / -900.webp (page sizes).
+// Photos live in public/photos as <name>-1600.webp and <name>-900.webp (web sizes only).
+// Full-quality originals are deliberately NOT published.
 const photo = (name, w, h, alt) => ({
   name,
   w,
   h,
   alt,
-  full: `/photos/${name}.jpg`,
   src: `/photos/${name}-1600.webp`,
   srcSet: `/photos/${name}-900.webp 900w, /photos/${name}-1600.webp 1600w`,
 })
 
 const P = {
   me: photo('me-at-sunset', 3024, 4032, 'Nisha sitting under palm trees, watching the sunset'),
-  sky: photo('sunset-sky', 4032, 3024, 'A sunset sky full of golden rays and pink clouds'),
+  sky: {
+    ...photo('sunset-sky', 4032, 3024, 'A sunset sky full of golden rays and pink clouds'),
+    // a sharper copy for the full-screen hero on big screens
+    srcSet: '/photos/sunset-sky-900.webp 900w, /photos/sunset-sky-1600.webp 1600w, /photos/sunset-sky-2400.webp 2400w',
+  },
   nature: photo('nature-sky', 4032, 2740, 'A tall white cloud towering over an evening sky'),
-  desk: photo('desk-by-day', 3024, 4032, "Nisha's work desk with a Starbucks bear cup"),
-  khat: photo('painting-window', 2350, 3133, 'Painting "Khat": a dark window frame with fairy lights and blue flowers on an orange glow'),
   christmas: photo('painting-pines', 2500, 3352, 'Painting "Christmas": tall Christmas trees under a blue sky with a soft sun'),
   mainHoonNa: photo('drawing-main-hoon-na', 3024, 4032, 'Hand-lettered drawing that reads "main hoon na", propped on a windowsill'),
   niece: photo('niece-painting', 1600, 1600, "Nisha's niece sitting in a cardboard box, painting, with paint on her arms and legs"),
@@ -37,21 +39,26 @@ export const life = {
   ],
   byDay: { role: now.role, company: now.company },
 
-  // Full-screen photo behind "hi, I'm Nisha."
-  hero: { photo: P.sky, caption: 'golden hour, caught on my phone' },
+  // Hero: my sunset fills the letters of my name; a polaroid of me sits beside it.
+  hero: {
+    fill: P.sky,
+    note: "that's my sunset in there",
+    pics: [
+      { photo: P.me, caption: "that's me, catching one", tilt: 5 },
+    ],
+  },
 
-  // "A few of my favorite things": each one is a full-screen chapter.
-  // kind: 'photo' (needs a photo, otherwise hidden) | 'art' (my paintings) | 'music' (the song)
+  // "A few of my favorite things": small photo cards. A photo card with no photo stays hidden.
+  // zoom: true lets the photo open bigger in the viewer (paintings always can).
   likes: [
-    { id: 'sunsets', kind: 'photo', title: 'Sunsets', note: 'Golden hour is my favorite hour of the day.', photo: P.me, focus: 'center 62%', caption: "that's me, catching one", side: 'right' },
-    { id: 'painting', kind: 'art', title: 'Painting', note: 'Brushes, colors, and my own hand as the palette.' },
-    { id: 'music', kind: 'music', title: 'Music', note: "There's always something playing. Right now, it's this one." },
-    { id: 'food', kind: 'photo', title: 'Food', note: 'I like to eat. Simple as that.', photo: null, side: 'right' },
-    { id: 'nature', kind: 'photo', title: 'Nature', note: 'Trees, sky, fresh air and all the little things.', photo: P.nature, focus: 'center 50%', side: 'left' },
+    { id: 'sunsets', title: 'Sunsets', note: 'Golden hour is my favorite hour of the day.', photo: P.sky, focus: '58% 50%', zoom: true },
+    { id: 'music', title: 'Music', note: "There's always something playing. Right now, it's this one.", music: true },
+    { id: 'nature', title: 'Nature', note: 'Trees, sky, fresh air and all the little things.', photo: P.nature, focus: '50% 55%', zoom: true },
+    { id: 'food', title: 'Food', note: 'I like to eat. Simple as that.', photo: null },
   ],
+  paintingNote: 'Brushes, colors, and my own hand as the palette.',
 
-  // The ending ("Want to see what I build?") sits over my desk, dimmed. Not clickable.
-  outro: { photo: P.desk, kicker: "by day, you'll find me here." },
+  outroKicker: "the sun's down. time to clock in?",
 
   nowPlaying: {
     title: 'Rainbow Connection',
@@ -62,7 +69,6 @@ export const life = {
   },
 
   paintings: [
-    { ...P.khat, title: 'Khat', kind: 'painting' },
     { ...P.christmas, title: 'Christmas', kind: 'painting' },
     { ...P.mainHoonNa, title: 'main hoon na', kind: 'drawing' },
   ],
