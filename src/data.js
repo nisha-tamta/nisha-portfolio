@@ -2,42 +2,40 @@
 
 export const profile = {
   name: 'Nisha Tamta',
+  location: 'United States',
   email: 'nisha.tamta199@gmail.com',
   github: 'https://github.com/nisha-tamta',
   githubLabel: 'github.com/nisha-tamta',
   linkedin: 'https://www.linkedin.com/in/javadevelopernisha',
   linkedinLabel: 'linkedin.com/in/javadevelopernisha',
   resume: '/resume.pdf',
-  roles: ['Technical Lead', 'Backend & Integration Architecture', 'Java · AWS · MuleSoft'],
-  certLine: ['AWS Certified Developer', 'MuleSoft Certified', 'Salesforce Certified Administrator'],
-  summary:
-    'Technical Lead with 6+ years building scalable Java backends, event-driven systems, and enterprise integrations. I lead engineering for an enterprise revenue and inventory management platform, owning architecture, integration, and delivery across a distributed team. Java, Spring Boot, AWS, MuleSoft, Salesforce, and React.',
-  typed: [
-    'enterprise platforms',
-    'event-driven systems',
-    'API-led integrations',
-    'Kubernetes microservices',
-    'async pipelines on AWS',
-  ],
+  lede: 'I design and deliver enterprise platforms: the backend services, event-driven systems and integrations behind them, built to hold up in production.',
 }
 
-export const stats = [
-  { key: 'experience.years', value: 6, suffix: '+', label: 'years building backend systems' },
-  { key: 'experience.teams', value: 5, label: 'engineering teams shipped with' },
-  { key: 'certs.active', value: 3, label: 'certifications earned in 2026' },
-  { key: 'platforms.led', value: 1, label: 'enterprise platform led, architecture to delivery' },
+export const education = [
+  { degree: 'Master of Computer Applications (MCA)', school: 'Indira Gandhi National Open University', year: '2024' },
+  { degree: 'Bachelor of Computer Applications (BCA)', school: 'I.K. Gujral Punjab Technical University', year: '2018' },
 ]
 
-export const about = {
-  paragraphs: [
-    "I'm a Technical Lead with 6+ years of experience building scalable backend services, REST APIs, cloud-based applications, and enterprise integrations. My background includes Java, Spring Boot, SQL, AWS, MuleSoft, Salesforce, and React.",
-    'Today I lead engineering for an enterprise revenue and inventory management platform, owning architecture, integration, and delivery across a distributed team. I focus on reliable systems, clean data flows, and maintainable end-to-end solutions.',
-  ],
-  education: [
-    { degree: 'Master of Computer Applications (MCA)', school: 'Indira Gandhi National Open University', year: '2024' },
-    { degree: 'Bachelor of Computer Applications (BCA)', school: 'I.K. Gujral Punjab Technical University', year: '2018' },
-  ],
-}
+// How I build: each principle comes straight from the systems in the case studies.
+export const principles = [
+  {
+    title: 'Design for the failure case',
+    text: 'Idempotent retries, dead letter queues with replay, and reconciliation jobs. I assume upstream systems will fail, and make sure no data is silently lost when they do.',
+  },
+  {
+    title: 'Contracts before code',
+    text: 'Domain-driven boundaries and API-first contracts, so teams can build in parallel and integrations stay stable as systems change.',
+  },
+  {
+    title: 'Make it observable',
+    text: 'Correlation IDs on every request, explicit state machines, and failures you can inspect and replay instead of guessing at.',
+  },
+  {
+    title: 'Own it end to end',
+    text: 'From architecture through integration to delivery, including the CI/CD and GitOps pipelines that ship it.',
+  },
+]
 
 export const stack = [
   {
@@ -90,16 +88,8 @@ export const stack = [
   },
 ]
 
-export const marquee = [
-  'Java', 'Spring Boot', 'AWS Lambda', 'SQS', 'EventBridge', 'S3', 'MuleSoft 4', 'DataWeave 2.0',
-  'Salesforce CDC', 'REST APIs', 'Microservices', 'Snowflake', 'PostgreSQL', 'Oracle', 'Hibernate',
-  'React', 'Jenkins', 'JUnit', 'Kibana', 'OAuth 2.0',
-]
-
 export const experience = [
   {
-    hash: 'f4c81d9',
-    ref: 'HEAD -> main',
     role: 'Technical Lead',
     company: 'Marriott Vacations Worldwide',
     product: 'Enterprise revenue & inventory management platform',
@@ -111,7 +101,6 @@ export const experience = [
     tags: ['Kubernetes', 'Microservices', 'API-led Connectivity', 'RBAC', 'CI/CD', 'GitOps'],
   },
   {
-    hash: 'a91f3c2',
     role: 'Software Engineer',
     company: 'Infrablok',
     product: 'IQM: programmatic ad-tech platform',
@@ -126,7 +115,6 @@ export const experience = [
     tags: ['Java', 'Spring Boot', 'AWS Lambda', 'EventBridge', 'SQS', 'SNS', 'SES', 'S3', 'Snowflake'],
   },
   {
-    hash: '6d02be1',
     role: 'Software Engineer',
     company: 'Edifecs',
     product: 'Healthcare enrollment & data workflows',
@@ -140,7 +128,6 @@ export const experience = [
     tags: ['Java', 'Trino', 'Hadoop', 'Healthcare'],
   },
   {
-    hash: '3c7e9b0',
     role: 'Software Engineer',
     company: 'Netsmartz',
     product: 'Tata Play Binge: OTT aggregation platform',
@@ -154,8 +141,6 @@ export const experience = [
     tags: ['Java', 'REST APIs', 'JSON', 'XML', 'Partner Integrations'],
   },
   {
-    hash: '0e1a7f4',
-    ref: 'tag: v1.0',
     role: 'Software Engineer',
     company: 'Dataguise, A PKWARE Company',
     product: 'PK Discovery: sensitive data discovery & masking',
@@ -168,6 +153,17 @@ export const experience = [
     ],
     tags: ['Java', 'Multithreading', 'Oracle', 'SQL Server', 'PostgreSQL', 'JSON', 'XML'],
   },
+]
+
+// "At a glance" panel in the hero: what a recruiter scans for first.
+export const glance = [
+  { label: 'Currently', value: `${experience[0].role}, ${experience[0].company}` },
+  { label: 'Experience', value: '6+ years in backend & integration engineering' },
+  { label: 'Focus', value: 'Platform architecture · Event-driven systems · API-led integration' },
+  { label: 'Core stack', value: 'Java · Spring Boot · AWS · Kubernetes · MuleSoft · Salesforce' },
+  { label: 'Certified', value: 'AWS Developer · MuleSoft Developer · Salesforce Admin' },
+  { label: 'Education', value: 'MCA, Indira Gandhi National Open University' },
+  { label: 'Based in', value: 'United States' },
 ]
 
 /* ── Architecture flows (rendered as animated SVG) ───────────────── */
@@ -272,12 +268,17 @@ const cdcFlow = {
   ],
 }
 
+// Case studies. Optional fields the layout already supports, to fill in later:
+//   problem: 'one or two sentences on what was broken or missing'
+//   team: 'e.g. 8 engineers across 2 time zones'
+//   metrics: [{ value: '40%', label: 'faster p99 latency' }, ...]
+//   decisions: [{ choice: 'Async pipeline over synchronous upload', why: '...' }, ...]
 export const projects = [
   {
     id: 'revenue-inventory',
-    code: 'P-01',
-    path: '~/work/marriott-vacations/revenue-inventory-platform',
-    kind: 'Work project · Marriott Vacations Worldwide',
+    org: 'Marriott Vacations Worldwide',
+    role: 'Technical Lead',
+    period: '2026 – present',
     title: 'Enterprise Revenue & Inventory Management Platform',
     description:
       'A cloud-native platform that drives inventory allocation and yield decisions across a global vacation ownership portfolio.',
@@ -294,13 +295,13 @@ export const projects = [
   },
   {
     id: 'iqm',
-    code: 'P-02',
-    path: '~/work/iqm/creative-pipeline',
-    kind: 'Work project · IQM Platform',
+    org: 'Infrablok · IQM platform',
+    role: 'Software Engineer',
+    period: '2023 – 2025',
     title: 'Ad Creative Processing Pipeline',
     description:
       'Designed an async creative upload pipeline on AWS Lambda, SQS, and S3, eliminating upload timeouts by offloading thumbnail generation and multi-resolution rendering to background workers.',
-    impact:
+    outcome:
       'Reduced API response latency and ensured data consistency through idempotent retry logic and explicit state tracking.',
     bullets: [
       'Java backend services and REST APIs for IQM, a programmatic ad-tech platform processing high-volume creative and campaign data',
@@ -310,56 +311,18 @@ export const projects = [
     ],
     tags: ['Java', 'Spring Boot', 'AWS Lambda', 'SQS', 'S3', 'EventBridge', 'SNS', 'SES'],
     views: [
-      { id: 'pipeline', label: 'pipeline.flow', type: 'flow', flow: iqmFlow },
-      { id: 'states', label: 'state-machine', type: 'states', flow: iqmStates },
-    ],
-  },
-  {
-    id: 'account-sync',
-    code: 'P-03',
-    path: '~/github/salesforce-mulesoft-account-sync',
-    kind: 'MuleSoft 4 · API-led · public repo',
-    title: 'Salesforce → ERP Account Sync API',
-    description:
-      'Production-style MuleSoft integration that syncs Salesforce Account data to ERPNext using a 3-layer architecture (Experience, Process, System). MuleSoft retrieves the full Account via SOQL, upserts the Customer in ERPNext using custom_salesforce_id as the match key, and writes the sync status back to Salesforce.',
-    impact:
-      'Full round-trip sync: Salesforce drives the data, ERPNext receives it, and sync status (ERP_Status__c, Last_ERP_Sync__c) is written back to Salesforce automatically.',
-    bullets: [
-      '3-layer flow: Experience (HTTP + validation), Process (orchestration), System (SF + ERP calls)',
-      'Upsert logic: GET by custom_salesforce_id → PUT if exists, POST if new',
-      'Sync status writeback to Salesforce: ERP_Status__c, Last_ERP_Sync__c, External_Id__c',
-      'Structured error handling (400 / 404 / 502 / 500) with a correlationId in every response',
-    ],
-    tags: ['MuleSoft 4', 'DataWeave 2.0', 'Salesforce Connector', 'ERPNext (Frappe REST)', 'Maven', 'Java 17', 'Postman'],
-    repo: 'https://github.com/nisha-tamta/salesforce-mulesoft-account-sync',
-    views: [
-      { id: 'flow', label: 'flow.mule', type: 'flow', flow: accountSyncFlow },
-      { id: 'diagram', label: 'architecture.png', type: 'image', src: '/sync-architecture-diagram.png', alt: 'Salesforce to ERPNext MuleSoft sync architecture diagram' },
-      {
-        id: 'api',
-        label: 'api.http',
-        type: 'api',
-        endpoint: { method: 'POST', path: '/api/customers/sync' },
-        request: '{ "salesforceId": "001ak00002j5UxDAAU" }',
-        responses: [
-          { status: 200, type: 'SUCCESS', note: 'correlationId + Salesforce account + ERP customer' },
-          { status: 400, type: 'VALIDATION', note: 'salesforceId missing or empty body' },
-          { status: 404, type: 'NOT_FOUND', note: 'Account not found in Salesforce' },
-          { status: 502, type: 'ERP_CALL_FAILED', note: 'ERPNext request failed' },
-          { status: 500, type: 'SYSTEM', note: 'Unexpected error' },
-        ],
-      },
+      { id: 'pipeline', label: 'Pipeline', type: 'flow', flow: iqmFlow },
+      { id: 'states', label: 'State machine', type: 'states', flow: iqmStates },
     ],
   },
   {
     id: 'cdc',
-    code: 'P-04',
-    path: '~/github/salesforce-mulesoft-customer-sync',
-    kind: 'MuleSoft 4 · event-driven · public repo',
+    org: 'Open source',
+    role: 'Personal project',
     title: 'Salesforce → ERP Account CDC Sync',
     description:
       'Real-time, event-driven MuleSoft integration that listens to Salesforce AccountChangeEvent CDC events and keeps ERPNext Customer records in sync automatically: no polling, no manual trigger. Handles CREATE, UPDATE, and DELETE change types across Experience, Process, and System layers.',
-    impact:
+    outcome:
       'Four production resilience patterns: idempotency store, dead letter queue with admin replay API, pending-disable coordination for race conditions, and a nightly reconciliation job that catches missed events.',
     bullets: [
       'CDC listener on AccountChangeEvent fires on every Account create, update, or delete',
@@ -371,11 +334,11 @@ export const projects = [
     tags: ['MuleSoft 4', 'DataWeave 2.0', 'Salesforce CDC', 'Salesforce Connector', 'ERPNext (Frappe REST)', 'ObjectStore', 'Maven', 'Java 17'],
     repo: 'https://github.com/nisha-tamta/salesforce-mulesoft-customer-sync',
     views: [
-      { id: 'flow', label: 'cdc.flow', type: 'flow', flow: cdcFlow },
-      { id: 'diagram', label: 'architecture.png', type: 'image', src: '/cdc-architecture-diagram.png', alt: 'Salesforce to MuleSoft ERP Account CDC sync architecture diagram' },
+      { id: 'flow', label: 'Event flow', type: 'flow', flow: cdcFlow },
+      { id: 'diagram', label: 'Architecture', type: 'image', src: '/cdc-architecture-diagram.png', alt: 'Salesforce to MuleSoft ERP Account CDC sync architecture diagram' },
       {
         id: 'admin',
-        label: 'admin-api.http',
+        label: 'Admin API',
         type: 'endpoints',
         endpoints: [
           { method: 'GET', path: '/api/admin/dlq', note: 'List all DLQ entry keys with count' },
@@ -384,6 +347,42 @@ export const projects = [
           { method: 'DELETE', path: '/api/admin/dlq/{key}', note: 'Discard a single entry without replaying' },
           { method: 'DELETE', path: '/api/admin/dlq', note: 'Clear all DLQ entries' },
           { method: 'POST', path: '/api/admin/reconcile', note: 'Run reconciliation now; returns a summary' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'account-sync',
+    org: 'Open source',
+    role: 'Personal project',
+    title: 'Salesforce → ERP Account Sync API',
+    description:
+      'Production-style MuleSoft integration that syncs Salesforce Account data to ERPNext using a 3-layer architecture (Experience, Process, System). MuleSoft retrieves the full Account via SOQL, upserts the Customer in ERPNext using custom_salesforce_id as the match key, and writes the sync status back to Salesforce.',
+    outcome:
+      'Full round-trip sync: Salesforce drives the data, ERPNext receives it, and sync status (ERP_Status__c, Last_ERP_Sync__c) is written back to Salesforce automatically.',
+    bullets: [
+      '3-layer flow: Experience (HTTP + validation), Process (orchestration), System (SF + ERP calls)',
+      'Upsert logic: GET by custom_salesforce_id → PUT if exists, POST if new',
+      'Sync status writeback to Salesforce: ERP_Status__c, Last_ERP_Sync__c, External_Id__c',
+      'Structured error handling (400 / 404 / 502 / 500) with a correlationId in every response',
+    ],
+    tags: ['MuleSoft 4', 'DataWeave 2.0', 'Salesforce Connector', 'ERPNext (Frappe REST)', 'Maven', 'Java 17', 'Postman'],
+    repo: 'https://github.com/nisha-tamta/salesforce-mulesoft-account-sync',
+    views: [
+      { id: 'flow', label: 'API layers', type: 'flow', flow: accountSyncFlow },
+      { id: 'diagram', label: 'Architecture', type: 'image', src: '/sync-architecture-diagram.png', alt: 'Salesforce to ERPNext MuleSoft sync architecture diagram' },
+      {
+        id: 'api',
+        label: 'API contract',
+        type: 'api',
+        endpoint: { method: 'POST', path: '/api/customers/sync' },
+        request: '{ "salesforceId": "001ak00002j5UxDAAU" }',
+        responses: [
+          { status: 200, type: 'SUCCESS', note: 'correlationId + Salesforce account + ERP customer' },
+          { status: 400, type: 'VALIDATION', note: 'salesforceId missing or empty body' },
+          { status: 404, type: 'NOT_FOUND', note: 'Account not found in Salesforce' },
+          { status: 502, type: 'ERP_CALL_FAILED', note: 'ERPNext request failed' },
+          { status: 500, type: 'SYSTEM', note: 'Unexpected error' },
         ],
       },
     ],
@@ -419,10 +418,9 @@ export const certifications = [
 ]
 
 export const sections = [
-  { id: 'about', label: 'about' },
-  { id: 'stack', label: 'stack' },
-  { id: 'experience', label: 'experience' },
-  { id: 'projects', label: 'projects' },
-  { id: 'certifications', label: 'certs' },
-  { id: 'contact', label: 'contact' },
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'approach', label: 'Approach', nav: false },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
 ]

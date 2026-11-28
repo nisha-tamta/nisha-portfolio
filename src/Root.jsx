@@ -44,7 +44,7 @@ function ModeTransition({ to, phase }) {
             <p className="tx-title">booting work mode</p>
             <p className="tx-log">
               <span>[ ok ] clocking in</span>
-              <span>[ ok ] starting event mesh</span>
+              <span>[ ok ] loading case studies</span>
               <span>[ ok ] mounting /portfolio</span>
             </p>
           </div>
