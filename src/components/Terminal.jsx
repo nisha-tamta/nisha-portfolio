@@ -24,7 +24,7 @@ const EVENTS = [
 const GLYPH = { ok: '✓', info: '•', warn: '!', err: '✕' }
 const STREAM_LINES = 9
 const SHELL_LINES = 160
-const CHIPS = ['help', 'whoami', 'projects', 'contact', 'sudo hire nisha']
+const CHIPS = ['help', 'whoami', 'git log', 'projects', 'contact']
 
 const stamp = (offsetSeconds = 0) => new Date(Date.now() - offsetSeconds * 1000).toTimeString().slice(0, 8)
 const logLine = (id, event, at = stamp()) => ({ id, kind: 'log', at, event })
@@ -43,7 +43,6 @@ const HELP = [
   ['contact', 'ways to reach me'],
   ['resume', 'open résumé (pdf)'],
   ['copy email', 'copy email to clipboard'],
-  ['sudo hire nisha', ';)'],
   ['tail', 'resume the live event stream'],
   ['clear', 'clear the screen'],
   ['exit', 'log off to my personal site'],
@@ -74,7 +73,7 @@ const contactLines = () => [
   out({ t: 'email    ', c: 't-key' }, { t: profile.email, href: `mailto:${profile.email}` }),
   out({ t: 'linkedin ', c: 't-key' }, { t: profile.linkedinLabel, href: profile.linkedin }),
   out({ t: 'github   ', c: 't-key' }, { t: profile.githubLabel, href: profile.github }),
-  dim('tip: ', cmdLink('copy email'), ' · ', cmdLink('sudo hire nisha')),
+  dim('tip: ', cmdLink('copy email'), ' · ', cmdLink('resume')),
 ]
 const stackLines = () =>
   stack.map((s) => out({ t: s.title.padEnd(23, ' '), c: 't-key' }, s.items.join(', ')))

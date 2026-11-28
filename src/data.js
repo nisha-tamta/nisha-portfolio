@@ -8,16 +8,16 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/javadevelopernisha',
   linkedinLabel: 'linkedin.com/in/javadevelopernisha',
   resume: '/resume.pdf',
-  roles: ['Java Backend Developer', 'Integration Engineer', 'Java Full Stack Developer'],
+  roles: ['Technical Lead', 'Backend & Integration Architecture', 'Java · AWS · MuleSoft'],
   certLine: ['AWS Certified Developer', 'MuleSoft Certified', 'Salesforce Certified Administrator'],
   summary:
-    'Software Engineer with 6+ years of experience building scalable Java backend services, REST APIs, and event-driven systems using Java, Spring Boot, and AWS. Hands-on MuleSoft integration and Salesforce API experience. Full stack capable with React.',
+    'Technical Lead with 6+ years building scalable Java backends, event-driven systems, and enterprise integrations. I lead engineering for an enterprise revenue and inventory management platform, owning architecture, integration, and delivery across a distributed team. Java, Spring Boot, AWS, MuleSoft, Salesforce, and React.',
   typed: [
+    'enterprise platforms',
     'event-driven systems',
-    'REST APIs on Spring Boot',
+    'API-led integrations',
+    'Kubernetes microservices',
     'async pipelines on AWS',
-    'MuleSoft integrations',
-    'idempotent retry logic',
   ],
 }
 
@@ -25,13 +25,13 @@ export const stats = [
   { key: 'experience.years', value: 6, suffix: '+', label: 'years building backend systems' },
   { key: 'experience.teams', value: 5, label: 'engineering teams shipped with' },
   { key: 'certs.active', value: 3, label: 'certifications earned in 2026' },
-  { key: 'github.integrations', value: 2, label: 'public MuleSoft integration repos' },
+  { key: 'platforms.led', value: 1, label: 'enterprise platform led, architecture to delivery' },
 ]
 
 export const about = {
   paragraphs: [
-    'I am a software engineer with 6+ years of experience building scalable backend services, REST APIs, cloud-based applications, and enterprise integrations. My background includes Java, Spring Boot, SQL, AWS, MuleSoft, Salesforce, and React.',
-    'I focus on building reliable systems, clean data flows, and maintainable end-to-end solutions across backend, integration, and full stack applications.',
+    "I'm a Technical Lead with 6+ years of experience building scalable backend services, REST APIs, cloud-based applications, and enterprise integrations. My background includes Java, Spring Boot, SQL, AWS, MuleSoft, Salesforce, and React.",
+    'Today I lead engineering for an enterprise revenue and inventory management platform, owning architecture, integration, and delivery across a distributed team. I focus on reliable systems, clean data flows, and maintainable end-to-end solutions.',
   ],
   education: [
     { degree: 'Master of Computer Applications (MCA)', school: 'Indira Gandhi National Open University', year: '2024' },

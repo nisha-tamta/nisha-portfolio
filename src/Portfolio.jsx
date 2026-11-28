@@ -210,7 +210,7 @@ export default function Portfolio({ onNavigate }) {
               <div className="status-row mono">
                 <span className="status-pill">
                   <span className="pulse" aria-hidden="true" />
-                  open_to_work: <b>true</b>
+                  building: <b>true</b>
                 </span>
                 <span className="status-now">
                   <span className="status-label">now</span>
@@ -497,7 +497,7 @@ export default function Portfolio({ onNavigate }) {
           id="contact"
           index="06"
           name="contact"
-          cmd="ping nisha --open-to-work"
+          cmd="ping nisha --say-hi"
           title={
             <>
               Let&apos;s build something that <em>doesn&apos;t drop events</em>.
@@ -506,7 +506,7 @@ export default function Portfolio({ onNavigate }) {
         >
           <div className="contact-grid">
             <div className="contact-copy reveal">
-              <p className="contact-lede">Open to Java backend, integration engineering, and full stack opportunities.</p>
+              <p className="contact-lede">Want to talk architecture, integrations, or a platform you&apos;re building?</p>
               <p className="contact-sub">
                 Email is the fastest way to reach me. LinkedIn works too.
               </p>
@@ -543,10 +543,10 @@ export default function Portfolio({ onNavigate }) {
                 <a className="j-str" href={profile.github} target="_blank" rel="noreferrer">&quot;{profile.githubLabel}&quot;</a>,{'\n'}
                 {'  '}<span className="j-key">&quot;resume&quot;</span>:{' '}
                 <a className="j-str" href={profile.resume} target="_blank" rel="noreferrer">&quot;/resume.pdf&quot;</a>,{'\n'}
-                {'  '}<span className="j-key">&quot;open_to&quot;</span>: [{'\n'}
-                {'    '}<span className="j-str">&quot;java backend&quot;</span>,{'\n'}
-                {'    '}<span className="j-str">&quot;integration engineering&quot;</span>,{'\n'}
-                {'    '}<span className="j-str">&quot;full stack&quot;</span>{'\n'}
+                {'  '}<span className="j-key">&quot;ask_me_about&quot;</span>: [{'\n'}
+                {'    '}<span className="j-str">&quot;system design&quot;</span>,{'\n'}
+                {'    '}<span className="j-str">&quot;integrations&quot;</span>,{'\n'}
+                {'    '}<span className="j-str">&quot;event-driven AWS&quot;</span>{'\n'}
                 {'  ],\n'}
                 {'  '}<span className="j-key">&quot;status&quot;</span>: <span className="j-bool">200</span>{'\n'}
                 {'}'}
@@ -572,7 +572,7 @@ export default function Portfolio({ onNavigate }) {
           <Icon name="branch" size={12} /> main
         </span>
         <span className="sb-item">
-          <span className="pulse" aria-hidden="true" /> open_to_work
+          <span className="pulse" aria-hidden="true" /> building
         </span>
         <span className="sb-item sb-path">~/nishatamta.com/portfolio/{active || 'top'}</span>
         <span className="sb-spacer" />

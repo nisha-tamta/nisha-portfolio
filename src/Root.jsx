@@ -12,7 +12,7 @@ const META = {
     canonical: 'https://www.nishatamta.com/',
   },
   portfolio: {
-    title: 'Nisha Tamta | Java Backend & Integration Engineer',
+    title: 'Nisha Tamta | Technical Lead, Backend & Integration',
     theme: '#05070a',
     canonical: 'https://www.nishatamta.com/portfolio',
   },

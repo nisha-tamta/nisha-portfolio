@@ -1,4 +1,4 @@
-const SOURCE = `@Engineer(experience = "6+ years")
+const SOURCE = `@TechLead(experience = "6+ years")
 public final class NishaTamta implements BackendEngineer {
 
     private final List<String> stack = List.of(
@@ -60,7 +60,7 @@ export default function CodeWindow() {
         <span className="code-tab is-active">NishaTamta.java</span>
         <span className="code-tab">application.yml</span>
       </div>
-      <pre className="code" aria-label="A Java class describing Nisha: 6+ years of experience, a stack of Java, Spring Boot, AWS, MuleSoft and React, three certifications, and a build method that adds idempotency, retries, a dead letter queue and observability.">
+      <pre className="code" aria-label="A Java class describing Nisha: a Technical Lead with 6+ years of experience, a stack of Java, Spring Boot, AWS, MuleSoft and React, three certifications, and a build method that adds idempotency, retries, a dead letter queue and observability.">
         <code>
           {LINES.map((line, i) => (
             <span className="code-line" key={i}>
