@@ -179,8 +179,9 @@
 
 .wk-eyebrow {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   margin-bottom: 22px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -812,6 +813,22 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--lime);
+}
+
+/* client sits on its own line, aligned with the text after the dot */
+.wk-eyebrow-client {
+  flex-basis: 100%;
+  padding-left: 17px;
+  color: var(--text-3);
+}
+
+.wk-job.is-break .wk-job-title {
+  font-size: 1.1rem;
+  color: var(--text-2);
+}
+
+.wk-job.is-break .wk-job-body > .wk-bullets {
+  margin-top: 10px;
 }
 
 .wk-job-product {

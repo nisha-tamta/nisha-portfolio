@@ -37,7 +37,7 @@ export const life = {
     'The way the light turns gold just before the sun goes down. A song that fits a moment perfectly. The colors left on my hands after a painting.',
     "I take the small things to heart, and I think that's why I care so much about everything I make, whether it's a painting or a piece of software.",
   ],
-  byDay: { role: now.role, company: now.company },
+  byDay: { role: now.role, company: now.client ? `${now.company}, for ${now.client}` : now.company },
 
   // Hero: my sunset fills the letters of my name; a polaroid of me sits beside it.
   hero: {

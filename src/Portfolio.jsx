@@ -138,6 +138,7 @@ export default function Portfolio({ onNavigate }) {
               <p className="wk-eyebrow">
                 <span className="wk-dot" aria-hidden="true" />
                 {current.role} · {current.company}
+                {current.client && <span className="wk-eyebrow-client">Client: {current.client}</span>}
               </p>
               <h1 className="wk-name" id="wk-name">
                 {profile.name}
@@ -192,7 +193,7 @@ export default function Portfolio({ onNavigate }) {
             <SectionHead id="experience" kicker="Experience" title="6+ years building backend systems." />
             <ol className="wk-timeline">
               {experience.map((e, i) => (
-                <li className="wk-job reveal" key={e.company}>
+                <li className={`wk-job reveal${e.break ? ' is-break' : ''}`} key={e.company}>
                   <div className="wk-job-when">
                     <span className="wk-job-period">{e.period}</span>
                     <span className="wk-job-where">{[e.location, e.mode].filter(Boolean).join(' · ')}</span>
@@ -206,13 +207,13 @@ export default function Portfolio({ onNavigate }) {
                       </span>
                       {i === 0 && <span className="wk-badge">Current</span>}
                     </h3>
-                    <p className="wk-job-product">{e.product}</p>
+                    {e.client && <p className="wk-job-product">Client: {e.client}</p>}
                     <ul className="wk-bullets">
                       {e.bullets.map((b) => (
                         <li key={b}>{b}</li>
                       ))}
                     </ul>
-                    <p className="wk-job-tags">{e.tags.join(' · ')}</p>
+                    {e.tags.length > 0 && <p className="wk-job-tags">{e.tags.join(' · ')}</p>}
                   </div>
                 </li>
               ))}

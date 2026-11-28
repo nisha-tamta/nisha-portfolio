@@ -170,7 +170,7 @@ function CaseStudy({ project, index, onZoom }) {
             </div>
           ))}
           <div className="wk-case-stack">
-            <dt>Stack</dt>
+            <dt>{project.tagsLabel ?? 'Stack'}</dt>
             <dd>{project.tags.join(' · ')}</dd>
           </div>
         </dl>
